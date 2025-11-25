@@ -1,0 +1,142 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+// Structure to store contact details
+struct Contact {
+    char name[50];
+    char phone[20];
+    char email[50];
+};
+
+struct Contact contacts[MAX];
+int count = 0;
+
+// Function to load contacts from file
+void loadContacts() {
+    FILE *fp = fopen("contacts.txt", "r");
+    if (fp == NULL) return;
+
+    while (fscanf(fp, "%[^,],%[^,],%s\n",
+                  contacts[count].name,
+                  contacts[count].phone,
+                  contacts[count].email) == 3) {
+        count++;
+    }
+    fclose(fp);
+}
+
+// Function to save contacts to file
+void saveContacts() {
+    FILE *fp = fopen("contacts.txt", "w");
+    for (int i = 0; i < count; i++) {
+        fprintf(fp, "%s,%s,%s\n",
+                contacts[i].name,
+                contacts[i].phone,
+                contacts[i].email);
+    }
+    fclose(fp);
+}
+
+// Add a contact
+void addContact() {
+    if (count >= MAX) {
+        printf("Contact list is full!\n");
+        return;
+    }
+
+    printf("Enter Name: ");
+    scanf(" %[^\n]", contacts[count].name);
+    printf("Enter Phone: ");
+    scanf(" %[^\n]", contacts[count].phone);
+    printf("Enter Email: ");
+    scanf(" %[^\n]", contacts[count].email);
+
+    count++;
+    saveContacts();
+    printf("Contact added successfully!\n");
+}
+
+// Display all contacts
+void displayContacts() {
+    if (count == 0) {
+        printf("No contacts available.\n");
+        return;
+    }
+
+    printf("\n--- Contact List ---\n");
+    for (int i = 0; i < count; i++) {
+        printf("\nContact %d:\n", i + 1);
+        printf("Name:  %s\n", contacts[i].name);
+        printf("Phone: %s\n", contacts[i].phone);
+        printf("Email: %s\n", contacts[i].email);
+    }
+}
+
+// Search contact by name
+void searchContact() {
+    char name[50];
+    printf("Enter name to search: ");
+    scanf(" %[^\n]", name);
+
+    for (int i = 0; i < count; i++) {
+        if (strcasecmp(contacts[i].name, name) == 0) {
+            printf("\nContact Found:\n");
+            printf("Name:  %s\n", contacts[i].name);
+            printf("Phone: %s\n", contacts[i].phone);
+            printf("Email: %s\n", contacts[i].email);
+            return;
+        }
+    }
+
+    printf("Contact not found.\n");
+}
+
+// Delete contact by name
+void deleteContact() {
+    char name[50];
+    printf("Enter name to delete: ");
+    scanf(" %[^\n]", name);
+
+    for (int i = 0; i < count; i++) {
+        if (strcasecmp(contacts[i].name, name) == 0) {
+            for (int j = i; j < count - 1; j++) {
+                contacts[j] = contacts[j + 1];
+            }
+            count--;
+            saveContacts();
+            printf("Contact deleted successfully!\n");
+            return;
+        }
+    }
+
+    printf("Contact not found.\n");
+}
+
+int main() {
+    loadContacts();
+
+    int choice;
+    do {
+        printf("\n--- Contact Book Menu ---\n");
+        printf("1. Add Contact\n");
+        printf("2. Display Contacts\n");
+        printf("3. Search Contact\n");
+        printf("4. Delete Contact\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addContact(); break;
+            case 2: displayContacts(); break;
+            case 3: searchContact(); break;
+            case 4: deleteContact(); break;
+            case 5: printf("Exiting...\n"); break;
+            default: printf("Invalid choice! Try again.\n");
+        }
+    } while (choice != 5);
+
+    return 0;
+}
